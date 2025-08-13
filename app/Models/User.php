@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticable; // alias
 
-class User extends Model
+class User extends Authenticable
 {
     // atributes that are hidden for serialization
     protected $hidden = [
