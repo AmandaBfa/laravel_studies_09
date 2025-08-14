@@ -83,4 +83,22 @@ class AuthController extends Controller
         Auth::logout();
         return redirect()->route('login');
     }
+
+    public function register(): View
+    {
+        return view('auth.register');
+    }
+
+    public function store_user(Request $request): void
+    {
+        // form validation
+        $request->validate(
+            [
+                'username' => 'required|min:3|max:30|unique:users,username',
+                'email' => 'required|email|unique:users,email',
+            ]
+        );
+
+        echo "FIM!";
+    }
 }
