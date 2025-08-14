@@ -13,4 +13,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/', function () {
         echo 'Ola Mundo';
     })->name('home');
+
+    Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 });
