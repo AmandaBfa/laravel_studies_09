@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -95,10 +96,34 @@ class AuthController extends Controller
         $request->validate(
             [
                 'username' => 'required|min:3|max:30|unique:users,username',
-                'email' => 'required|email|unique:users,email',
+                'email' => 'required|email|unique:users,email,',
+                'password' => 'required|min:8|max:32|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/',
+                'password_confirmation' => 'required|same:password',
+            ],
+            [
+                'username.required' => 'O nome de usuário é obrigatório.',
+                'username.min' => 'O nome de usuário deve ter no mínimo :min caracteres.',
+                'username.max' => 'O nome de usuário deve ter no máximo :max caracteres.',
+                'username.unique' => 'O nome de usuário já está em uso.',
+                'email.required' => 'O e-mail é obrigatório.',
+                'email.email' => 'O e-mail deve ser um endereço de e-mail válido.',
+                'email.unique' => 'O e-mail já está cadastrado.',
+                'password.required' => 'A senha é obrigatória.',
+                'password.min' => 'A senha deve conter no mínimo :min caracteres.',
+                'password.max' => 'A senha deve conter no máximo :max caracteres.',
+                'password.regex' => 'A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula e um número.',
+                'password_confirmation.required' => 'A confirmação de senha é obrigatória.',
+                'password_confirmation.same' => 'A confirmação de senha deve ser igual à senha.',
             ]
         );
 
-        echo "FIM!";
+        // vamos criar um novo usuário definindo um token de verificação de email
+        $user = new user;
+        $user->username = $request->username;
+        $user->email = $request->email;
+        $user->password = bcrypt($request->password);
+        $user->token = Str::random(64);
+
+        dd($user);
     }
 }
