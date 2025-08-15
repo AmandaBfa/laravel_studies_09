@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\NewUserConfirmation;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -148,6 +149,22 @@ class AuthController extends Controller
 
     public function new_user_confirmation($token)
     {
-        echo "new user confirmation page";
+        // verifica se o token é valido
+        $user = User::where('token', $token)->first();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        // confirmar o registro do usuario
+        $user->email_verified_at = Carbon::now();
+        $user->token = null;
+        $user->active = true;
+        $user->save();
+
+        // autenticação automatica (login) do usuário confirmado
+        Auth::login($user);
+
+        // apresenta uma mensagem de sucesso
+        return view('auth.new_user_confirmation');
     }
 }
