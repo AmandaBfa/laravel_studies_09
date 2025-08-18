@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 
+use function Laravel\Prompts\password;
+
 class AuthController extends Controller
 {
     public function login(): View
@@ -166,5 +168,57 @@ class AuthController extends Controller
 
         // apresenta uma mensagem de sucesso
         return view('auth.new_user_confirmation');
+    }
+
+    public function profile(): View
+    {
+        return view('auth.profile');
+    }
+
+    public function change_password(Request $request)
+    {
+
+        // form validation
+        $request->validate(
+            [
+                'current_password' => 'required|min:8|max:32|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/',
+                'new_password' => 'required|min:8|max:32|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/|different:current_password',
+                'new_password_confirmation' => 'required|same:new_password',
+            ],
+            [
+                'current_password.required' => 'A senha atual é obrigatória.',
+                'current_password.min' => 'A senha atual deve conter no mínimo :min caracteres.',
+                'current_password.max' => 'A senha atual deve conter no máximo :max caracteres.',
+                'current_password.regex' => 'A senha atual deve conter pelo menos uma letra maiúscula, uma letra minúscula e um número.',
+
+                'new_password.required' => 'A nova senha é obrigatória.',
+                'new_password.min' => 'A nova senha deve conter no mínimo :min caracteres.',
+                'new_password.max' => 'A nova senha deve conter no máximo :max caracteres.',
+                'new_password.regex' => 'A nova senha deve conter pelo menos uma letra maiúscula, uma letra minúscula e um número.',
+
+                'new_password_confirmation.required' => 'A confirmação da nova senha é obrigatória.',
+                'new_password_confirmation.same' => 'A confirmação da nova senha deve ser igual à nova senha.',
+            ]
+        );
+
+        // verificar se a password atual (current_password) está correta
+        if (!password_verify($request->current_password, Auth::user()->password)) {
+            return back()->with([
+                'server_error' => 'A senha atual não está correta'
+            ]);
+        }
+
+        // atualizar a senha na base de dados
+        $user = Auth::user();
+        $user->password = bcrypt($request->new_password);
+        $user->save();
+
+        // atualizar a senha na base de dados
+        Auth::user()->password = $request->new_password;
+
+        // apresenta uma mensagem de sucesso
+        return redirect()->route('profile')->with([
+            'success' => 'A senha foi atualizada com sucesso'
+        ]);
     }
 }
