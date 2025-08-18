@@ -209,7 +209,10 @@ class AuthController extends Controller
         }
 
         // atualizar a senha na base de dados
-        $user = Auth::user();
+        // $user = Auth::user();
+        // $user->password = bcrypt($request->new_password);
+        // $user->save();
+        $user = User::find(Auth::id());
         $user->password = bcrypt($request->new_password);
         $user->save();
 
@@ -219,6 +222,44 @@ class AuthController extends Controller
         // apresenta uma mensagem de sucesso
         return redirect()->route('profile')->with([
             'success' => 'A senha foi atualizada com sucesso'
+        ]);
+    }
+
+    public function forgot_password(): View
+    {
+        return view('auth.forgot_password');
+    }
+
+    public function send_reset_password_link(Request $request)
+    {
+        // form validation
+        $request->validate(
+            [
+                'email' => 'required|email',
+            ],
+            [
+                'email.required' => 'O email é obrigatório.',
+                'email.email' => 'O email deve ser um endereço de email válido.',
+            ]
+        );
+
+        $generic_message = "Verifique a sua caixa de correiro para prosseguir com a recuperação de senha.";
+
+        // verificar se email existe
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            return back()->with([
+                'server_message' => $generic_message
+            ]);
+        }
+
+        /* 
+        resto da lógica
+        */
+        dd('aqui');
+
+        return back()->with([
+            'server_message' => $generic_message
         ]);
     }
 }
