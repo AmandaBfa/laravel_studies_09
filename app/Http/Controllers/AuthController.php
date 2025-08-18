@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\NewUserConfirmation;
+use App\Mail\ResetPassword;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -253,10 +254,23 @@ class AuthController extends Controller
             ]);
         }
 
-        /* 
-        resto da lógica
-        */
-        dd('aqui');
+        // criar o link com toke para enviar no email
+        $user->token = Str::random(64);
+
+        $token_link = route('reset_password', ['token' => $user->token]);
+
+        // envio de email com link para recuperar a senha
+        $result = Mail::to($user->email)->send(new ResetPassword($user->username, $token_link));
+
+        // verificar se o email foi enviado
+        if (!$result) {
+            return back()->with([
+                'server_message' => $generic_message
+            ]);
+        }
+
+        //guardar o token na base de dados
+        $user->save();
 
         return back()->with([
             'server_message' => $generic_message
