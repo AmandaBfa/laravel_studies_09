@@ -276,4 +276,53 @@ class AuthController extends Controller
             'server_message' => $generic_message
         ]);
     }
+
+    public function reset_password($token): View | RedirectResponse
+    {
+        // verificar se o token é valido
+        $user = User::where('token', $token)->first();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.reset_password', ['token' => $token]);
+    }
+
+    public function reset_password_update(Request $request): RedirectResponse
+    {
+        // form validation
+        $request->validate(
+            [
+                'token' => 'required',
+                'new_password' => 'required|min:8|max:32|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/',
+                'new_password_confirmation' => 'required|same:new_password',
+            ],
+            [
+                // não coloco mensagem para o token porque é suposto o utilizador alterar o token nem ter acesso a essa informação
+                // 'token.required' => 'O token é obrigatório.',
+                // 'token.exists' => 'O token é inválido.',
+                'new_password.required' => 'A nova senha é obrigatória.',
+                'new_password.min' => 'A nova senha deve conter no mínimo :min caracteres.',
+                'new_password.max' => 'A nova senha deve conter no máximo :max caracteres.',
+                'new_password.regex' => 'A nova senha deve conter pelo menos uma letra maiúscula, uma letra minúscula e um número.',
+                'new_password_confirmation.required' => 'A confirmação da nova senha é obrigatória.',
+                'new_password_confirmation.same' => 'A confirmação da nova senha deve ser igual à nova senha.',
+            ]
+        );
+
+        // verifica se o token é válido
+        $user = User::where('token', $request->token)->first();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        // atualizar a senha do user na base de dados
+        $user->password = bcrypt($request->new_password);
+        $user->token = null;
+        $user->save();
+
+        return redirect()->route('login')->with([
+            'success' => true
+        ]);
+    }
 }
