@@ -54,6 +54,29 @@
                     </div>
                 @endif
 
+                <hr>
+
+                <div class="card border-1 border-danger p-5 text-center">
+                    Se pretender remover a sua conta de usuário de forma premanente, escreva o texto "ELIMINAR" e clique
+                    no botão abaixo.
+
+                    <form action="{{ route('delete_account') }}" method="post">
+
+                        @csrf
+
+                        <div class="my-3">
+                            <input type="text" class="form-control text-center" name="delete_confirmation">
+                            @error('delete_confirmation')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <button type="submit" class="btn btn-danger">ELIMINAR CONTA</button>
+
+                    </form>
+
+                </div>
+
             </div>
         </div>
     </div>
